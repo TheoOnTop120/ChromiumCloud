@@ -2,10 +2,14 @@
 const { execFileSync, execFile } = require('node:child_process');
 const http = require('node:http');
 
-const IMAGE = process.env.CHROMIUM_IMAGE || 'lscr.io/linuxserver/chromium:latest';
+const IMAGE =
+  process.env.CHROMIUM_IMAGE || 'lscr.io/linuxserver/chromium:latest';
 const NETWORK = process.env.DOCKER_NETWORK || 'chromiumcloud-browser';
 const MAX_SESSIONS = parseInt(process.env.MAX_SESSIONS || '11', 10);
-const IDLE_STOP_MS = parseInt(process.env.IDLE_STOP_MS || String(30*60*1000), 10);
+const IDLE_STOP_MS = parseInt(
+  process.env.IDLE_STOP_MS || String(30 * 60 * 1000),
+  10,
+);
 const lastActivity = new Map();
 
 function docker(args, opts = {}) {
@@ -13,7 +17,11 @@ function docker(args, opts = {}) {
 }
 
 function tryDocker(args, opts = {}) {
-  try { return docker(args, opts); } catch (e) { return null; }
+  try {
+    return docker(args, opts);
+  } catch (e) {
+    return null;
+  }
 }
 
 function containerName(userId) {
@@ -26,9 +34,16 @@ function volumeName(userId) {
 
 function listChromiumContainers() {
   try {
-    const out = docker(['ps', '-a', '--filter', 'name=chromium-u-', '--format', '{{.Names}}\t{{.State}}']);
+    const out = docker([
+      'ps',
+      '-a',
+      '--filter',
+      'name=chromium-u-',
+      '--format',
+      '{{.Names}}\t{{.State}}',
+    ]);
     const lines = out.trim().split('\n').filter(Boolean);
-    return lines.map(l => {
+    return lines.map((l) => {
       const [name, state] = l.split('\t');
       return { name, state };
     });
@@ -57,7 +72,7 @@ function exists(userId) {
 }
 
 function activeCount() {
-  return listChromiumContainers().filter(c => c.state === 'running').length;
+  return listChromiumContainers().filter((c) => c.state === 'running').length;
 }
 
 function canStart(userId) {
@@ -67,7 +82,12 @@ function canStart(userId) {
 
 function inspectState(userId) {
   try {
-    return docker(['inspect', '-f', '{{.State.Status}}', containerName(userId)]).trim();
+    return docker([
+      'inspect',
+      '-f',
+      '{{.State.Status}}',
+      containerName(userId),
+    ]).trim();
   } catch (e) {
     return 'absent';
   }
@@ -75,7 +95,12 @@ function inspectState(userId) {
 
 function inspectStartedAt(userId) {
   try {
-    return docker(['inspect', '-f', '{{.State.StartedAt}}', containerName(userId)]).trim();
+    return docker([
+      'inspect',
+      '-f',
+      '{{.State.StartedAt}}',
+      containerName(userId),
+    ]).trim();
   } catch (e) {
     return null;
   }
@@ -96,7 +121,10 @@ function waitForReady(userId, timeoutMs = 90000) {
         else setTimeout(poll, 1500);
       });
       req.on('error', () => setTimeout(poll, 1500));
-      req.setTimeout(3000, () => { req.destroy(); setTimeout(poll, 1500); });
+      req.setTimeout(3000, () => {
+        req.destroy();
+        setTimeout(poll, 1500);
+      });
     };
     poll();
   });
@@ -110,7 +138,9 @@ async function startContainer(userId) {
     return name;
   }
   if (!canStart(userId)) {
-    throw new Error('Limite de 10 sessions Chromium atteinte. Réessayez plus tard.');
+    throw new Error(
+      'Limite de 10 sessions Chromium atteinte. Réessayez plus tard.',
+    );
   }
   if (exists(userId)) {
     docker(['start', name]);
@@ -119,20 +149,34 @@ async function startContainer(userId) {
     return name;
   }
   const args = [
-    'run', '-d',
-    '--name', name,
-    '--network', NETWORK,
-    '--restart', 'unless-stopped',
-    '--shm-size', '1g',
-    '--memory', '1200m',
-    '--cpus', '0.5',
-    '-e', 'PUID=1000',
-    '-e', 'PGID=1000',
-    '-e', 'TZ=Europe/Brussels',
-    '-e', 'LC_ALL=fr_FR.UTF-8',
-    '-e', 'LANGUAGE=fr_FR:fr',
-    '-e', 'CHROME_CLI=--lang=fr',
-    '-v', `${vol}:/config`,
+    'run',
+    '-d',
+    '--name',
+    name,
+    '--network',
+    NETWORK,
+    '--restart',
+    'unless-stopped',
+    '--shm-size',
+    '1g',
+    '--memory',
+    '1200m',
+    '--cpus',
+    '0.5',
+    '-e',
+    'PUID=1000',
+    '-e',
+    'PGID=1000',
+    '-e',
+    'TZ=Europe/Brussels',
+    '-e',
+    'LC_ALL=fr_FR.UTF-8',
+    '-e',
+    'LANGUAGE=fr_FR:fr',
+    '-e',
+    'CHROME_CLI=--lang=fr',
+    '-v',
+    `${vol}:/config`,
     IMAGE,
   ];
   docker(args);
@@ -150,7 +194,9 @@ function stopContainer(userId) {
 
 function removeContainer(userId) {
   const name = containerName(userId);
-  try { docker(['rm', '-f', name]); } catch (e) {}
+  try {
+    docker(['rm', '-f', name]);
+  } catch (e) {}
 }
 
 function restartContainer(userId) {
@@ -187,7 +233,7 @@ function userIdFromName(name) {
 
 function listUserSessions() {
   const containers = listChromiumContainers();
-  return containers.map(c => {
+  return containers.map((c) => {
     const uid = userIdFromName(c.name);
     return {
       userId: uid,
@@ -195,7 +241,10 @@ function listUserSessions() {
       state: c.state,
       running: c.state === 'running',
       startedAt: uid != null ? inspectStartedAt(uid) : null,
-      idleMs: uid != null && lastActivity.has(uid) ? Date.now() - lastActivity.get(uid) : null,
+      idleMs:
+        uid != null && lastActivity.has(uid)
+          ? Date.now() - lastActivity.get(uid)
+          : null,
     };
   });
 }
@@ -225,24 +274,27 @@ function dockerStats() {
 function userSessionStats() {
   const stats = dockerStats();
   const sessions = listUserSessions();
-  return sessions.map(s => ({
+  return sessions.map((s) => ({
     ...s,
     stats: stats[s.name] || null,
   }));
 }
 
 function systemStats() {
-  let memTotal = 0, memAvailable = 0;
+  let memTotal = 0,
+    memAvailable = 0;
   try {
-    const mt = tryDocker(['exec', 'chromium-gateway', 'cat', '/proc/meminfo']) ;
+    const mt = tryDocker(['exec', 'chromium-gateway', 'cat', '/proc/meminfo']);
     // fallback read inside current container? We are in gateway already when running; but module runs in gateway.
   } catch {}
   // Read /proc directly (gateway runs in container with host proc)
   try {
     const fs = require('node:fs');
     const meminfo = fs.readFileSync('/proc/meminfo', 'utf8');
-    const t = meminfo.match(/MemTotal:\s+(\d+)/); if (t) memTotal = parseInt(t[1],10)*1024;
-    const a = meminfo.match(/MemAvailable:\s+(\d+)/); if (a) memAvailable = parseInt(a[1],10)*1024;
+    const t = meminfo.match(/MemTotal:\s+(\d+)/);
+    if (t) memTotal = parseInt(t[1], 10) * 1024;
+    const a = meminfo.match(/MemAvailable:\s+(\d+)/);
+    if (a) memAvailable = parseInt(a[1], 10) * 1024;
   } catch {}
   let loadavg = '';
   try {
@@ -256,8 +308,22 @@ function systemStats() {
     uptime = parseFloat(u[0]);
   } catch {}
   let nproc = 1;
-  try { nproc = parseInt(docker(['exec', 'chromium-gateway', 'nproc']), 10) || require('node:os').cpus().length; } catch { nproc = require('node:os').cpus().length; }
-  return { memTotal, memAvailable, memUsed: memTotal - memAvailable, loadavg, uptime, nproc, cpuCount: require('node:os').cpus().length };
+  try {
+    nproc =
+      parseInt(docker(['exec', 'chromium-gateway', 'nproc']), 10) ||
+      require('node:os').cpus().length;
+  } catch {
+    nproc = require('node:os').cpus().length;
+  }
+  return {
+    memTotal,
+    memAvailable,
+    memUsed: memTotal - memAvailable,
+    loadavg,
+    uptime,
+    nproc,
+    cpuCount: require('node:os').cpus().length,
+  };
 }
 
 // periodic cleanup
