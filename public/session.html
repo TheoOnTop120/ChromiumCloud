@@ -39,12 +39,56 @@
       .session-bar .status {
         color: var(--text-2);
         font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 6px;
       }
       iframe.browser {
         width: 100%;
         height: 100%;
         border: 0;
         background: #000;
+      }
+      .toast {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%) translateY(20px);
+        padding: 10px 18px;
+        border-radius: var(--r-md);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        color: var(--text);
+        font-size: 0.85rem;
+        box-shadow: var(--shadow-pop);
+        opacity: 0;
+        transition:
+          opacity 200ms ease,
+          transform 200ms ease;
+        z-index: 200;
+        pointer-events: none;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+      .toast.ok {
+        border-color: var(--ok);
+      }
+      .toast.err {
+        border-color: var(--bad);
+      }
+      @media (max-width: 640px) {
+        .session-bar {
+          height: auto;
+          padding: 8px;
+          gap: 6px;
+        }
+        .session-bar .btn {
+          min-height: 36px;
+          font-size: 0.8rem;
+          padding: 6px 10px;
+        }
       }
     </style>
   </head>
@@ -56,9 +100,15 @@
         >C</span
       >
       <span class="title">Navigateur cloud</span>
-      <span id="status" class="status">Démarrage…</span>
-      <button class="btn ghost sm" onclick="start()">Démarrer</button>
-      <button class="btn ghost sm" onclick="stop()">Arrêter</button>
+      <span id="status" class="status">
+        <span class="status-dot busy" id="statusDot"></span>Démarrage…
+      </span>
+      <button class="btn ghost sm" onclick="start()" id="startBtn">
+        Démarrer
+      </button>
+      <button class="btn ghost sm" onclick="stop()" id="stopBtn">
+        Arrêter
+      </button>
       <button class="btn sm" onclick="fs()">Plein écran</button>
       <a class="btn ghost sm" href="/dashboard">Retour</a>
       <button
@@ -96,56 +146,111 @@
       </button>
     </div>
     <iframe id="fr" class="browser" title="Navigateur Chromium"></iframe>
+    <div class="toast" id="toast"></div>
     <script src="/theme.js"></script>
     <script>
+      const toast = document.getElementById("toast");
+      let toastTimer = null;
+      function showToast(msg, type) {
+        toast.textContent = msg;
+        toast.className = "toast show " + (type || "");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.className = "toast";
+        }, 2500);
+      }
+
       const sessionId = location.pathname.split("/")[2];
       const browserPath = "/browser/" + encodeURIComponent(sessionId) + "/";
       document.getElementById("fr").src = browserPath;
+      const startBtn = document.getElementById("startBtn");
+      const stopBtn = document.getElementById("stopBtn");
+      const statusEl = document.getElementById("status");
+      const statusDot = document.getElementById("statusDot");
+
+      function setLoading(btn, loading) {
+        if (loading) {
+          btn.classList.add("is-loading");
+          btn.disabled = true;
+        } else {
+          btn.classList.remove("is-loading");
+          btn.disabled = false;
+        }
+      }
+
       async function csrf() {
         const r = await fetch("/api/csrf", { credentials: "same-origin" });
         const j = await r.json();
         return j.csrfToken;
       }
+
       async function start() {
-        const r = await fetch("/api/container/start", {
-          method: "POST",
-          credentials: "same-origin",
-          headers: {
-            "Content-Type": "application/json",
-            "X-CSRF-Token": await csrf(),
-          },
-        });
-        const j = await r.json().catch(() => ({}));
-        document.getElementById("status").textContent = r.ok
-          ? "En cours"
-          : "Erreur : " + (j.error || r.status);
+        setLoading(startBtn, true);
+        try {
+          const r = await fetch("/api/container/start", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRF-Token": await csrf(),
+            },
+          });
+          const j = await r.json().catch(() => ({}));
+          if (r.ok) {
+            showToast("Navigateur démarré.", "ok");
+            statusDot.className = "status-dot on";
+            statusEl.innerHTML = '<span class="status-dot on"></span>En cours';
+          } else {
+            showToast(j.error || "Erreur au démarrage.", "err");
+          }
+        } catch (e) {
+          showToast("Erreur réseau.", "err");
+        } finally {
+          setLoading(startBtn, false);
+        }
       }
+
       async function stop() {
-        await fetch("/api/container/stop", {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "X-CSRF-Token": await csrf() },
-        });
-        document.getElementById("status").textContent = "Arrêté";
+        setLoading(stopBtn, true);
+        try {
+          await fetch("/api/container/stop", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "X-CSRF-Token": await csrf() },
+          });
+          showToast("Navigateur arrêté.", "ok");
+          statusDot.className = "status-dot off";
+          statusEl.innerHTML = '<span class="status-dot off"></span>Arrêté';
+        } catch (e) {
+          showToast("Erreur réseau.", "err");
+        } finally {
+          setLoading(stopBtn, false);
+        }
       }
+
       function fs() {
         const f = document.getElementById("fr");
         if (f.requestFullscreen) f.requestFullscreen();
       }
+
       async function status() {
         const r = await fetch("/api/container/status", {
           credentials: "same-origin",
         });
         if (r.ok) {
           const j = await r.json();
-          document.getElementById("status").textContent = j.running
-            ? "En cours"
-            : "Arrêté";
-          if (!j.running) start();
+          if (j.running) {
+            statusDot.className = "status-dot on";
+            statusEl.innerHTML = '<span class="status-dot on"></span>En cours';
+          } else {
+            statusDot.className = "status-dot off";
+            statusEl.innerHTML = '<span class="status-dot off"></span>Arrêté';
+          }
         }
       }
+
       status();
-      setInterval(status, 15000);
+      setInterval(status, 10000);
     </script>
   </body>
 </html>
