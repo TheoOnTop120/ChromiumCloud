@@ -925,6 +925,10 @@ app.use((req, res) => {
 const server = http.createServer(app);
 
 server.on("upgrade", async (req, socket, head) => {
+  console.log("UPGRADE received:", req.url);
+  socket.on("error", (e) => {
+    console.error("ws socket error:", e.message);
+  });
   if (!req.url.startsWith("/browser")) {
     socket.destroy();
     return;
@@ -950,6 +954,7 @@ server.on("upgrade", async (req, socket, head) => {
   try {
     await containers.startContainer(userId);
   } catch (e) {
+    console.error("ws startContainer failed:", e.message);
     socket.destroy();
     return;
   }
@@ -957,7 +962,14 @@ server.on("upgrade", async (req, socket, head) => {
   req.url =
     req.url.replace(/^\/browser(?:\/[0-9a-f-]{36})?(?=\/|\?|$)/i, "") || "/";
   const target = `http://${containers.containerName(userId)}:3000`;
-  proxy.ws(req, socket, head, { target });
+  try {
+    proxy.ws(req, socket, head, { target }, (err) => {
+      if (err) console.error("ws proxy error:", err.message);
+    });
+  } catch (e) {
+    console.error("ws proxy exception:", e.message);
+    socket.destroy();
+  }
 });
 
 if (require.main === module) {

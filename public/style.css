@@ -2535,114 +2535,147 @@ tr.row-highlight td {
   background: inherit;
 }
 
+
 /* ==========================================================================
-   ChromiumCloud — styles spécifiques (admin, session)
+   ChromiumCloud — admin & session (design amélioré)
    ========================================================================== */
 
 .admin-layout {
   min-height: 100vh;
   display: flex;
+  background: var(--bg);
 }
 
 .sidebar {
-  width: 240px;
+  width: 232px;
   min-height: 100vh;
   position: sticky;
   top: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 18px 12px;
+  gap: 2px;
+  padding: 20px 12px;
   border-right: 1px solid var(--line);
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+  backdrop-filter: blur(8px);
 }
+
 .sidebar .brand {
-  padding: 8px 8px 18px;
+  padding: 4px 8px 20px;
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
+
 .sidebar .brand .name {
-  font-size: 15px;
+  font-size: 1rem;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
+
 .sidebar .brand .sub {
   color: var(--text-3);
-  font: 700 0.62rem/1 var(--font-mono);
+  font: 600 0.62rem/1 var(--font-mono);
   text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
+}
+
+.sidebar .group {
+  margin-top: 12px;
+  padding: 0 11px 4px;
+  font: 600 0.62rem/1 var(--font-mono);
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
 }
 
 .nav,
 .nav-item {
-  min-height: 40px;
+  min-height: 38px;
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 9px 11px;
+  gap: 10px;
+  padding: 8px 11px;
   border-radius: var(--r-md);
   color: var(--text-2);
   cursor: pointer;
   font-size: 0.85rem;
-  font-weight: 600;
-  transition:
-    background var(--t-fast) ease,
-    color var(--t-fast) ease;
+  font-weight: 500;
+  transition: background var(--t-fast) ease, color var(--t-fast) ease, transform var(--t-fast) ease;
 }
+
 .nav:hover,
 .nav-item:hover {
   background: var(--surface-2);
   color: var(--text);
 }
+
 .nav.active,
 .nav-item.active {
   background: var(--accent-soft);
   color: var(--accent-text);
-  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  font-weight: 600;
 }
+
 .nav .ic {
-  width: 20px;
+  width: 18px;
   text-align: center;
   font: 700 0.7rem/1 var(--font-mono);
+  opacity: 0.7;
+}
+
+.nav.active .ic {
+  opacity: 1;
 }
 
 .sidebar .foot {
   margin-top: auto;
-  padding: 12px 8px;
+  padding: 12px 8px 0;
   border-top: 1px solid var(--line);
   color: var(--text-3);
   font-size: 0.72rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
+
 .sidebar .foot a {
   color: var(--accent-text);
+  font-weight: 500;
 }
 
 .main {
   min-width: 0;
   flex: 1;
+  display: flex;
+  flex-direction: column;
 }
+
 .main > .topbar,
 .topbar-inner,
 .main .topbar {
-  position: static;
-  width: auto;
-  height: 72px;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 16px 24px;
+  gap: 16px;
+  padding: 0 24px;
   border-bottom: 1px solid var(--line);
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  backdrop-filter: blur(14px);
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter: blur(12px);
 }
+
 .main > .topbar h1,
 .topbar h1 {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.15rem;
+  font-weight: 650;
   letter-spacing: -0.01em;
 }
+
 .topbar .actions {
   display: flex;
   align-items: center;
@@ -2652,13 +2685,18 @@ tr.row-highlight td {
 
 .content {
   padding: 24px;
+  flex: 1;
 }
+
 .section {
   display: none;
 }
+
 .section.active {
   display: block;
+  animation: fade 240ms var(--ease) both;
 }
+
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -2668,7 +2706,16 @@ tr.row-highlight td {
 
 .status {
   color: var(--text-3);
-  font-size: 0.75rem;
+  font-size: 0.78rem;
+}
+
+/* Cards in admin */
+.admin-card {
+  padding: 20px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 
 /* Modal & toast */
@@ -2682,9 +2729,11 @@ tr.row-highlight td {
   background: rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(4px);
 }
+
 .modal-back.show {
   display: grid;
 }
+
 .modal {
   min-width: 320px;
   max-width: 90vw;
@@ -2694,9 +2743,11 @@ tr.row-highlight td {
   background: var(--surface);
   box-shadow: var(--shadow-pop);
 }
+
 .modal h3 {
   margin: 0 0 10px;
 }
+
 .toast {
   position: fixed;
   right: 24px;
@@ -2709,9 +2760,11 @@ tr.row-highlight td {
   box-shadow: var(--shadow-pop);
   font-size: 0.85rem;
 }
+
 .toast.success {
   border-color: var(--ok);
 }
+
 .toast.error {
   border-color: var(--bad);
 }
@@ -2725,17 +2778,20 @@ tr.row-highlight td {
   padding: 0 12px;
   border-bottom: 1px solid var(--line);
   background: color-mix(in srgb, var(--surface) 92%, transparent);
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(12px);
 }
+
 .session-bar .title {
   margin-right: auto;
   font-weight: 800;
   letter-spacing: -0.01em;
 }
+
 .session-bar .status {
   color: var(--text-2);
   font: 500 0.8rem/1 var(--font-mono);
 }
+
 iframe.browser {
   width: 100%;
   height: calc(100vh - 56px);
@@ -2744,19 +2800,18 @@ iframe.browser {
   background: #000;
 }
 
-/* Admin helpers */
-.card .table-scroll {
-  overflow-x: auto;
-}
+/* Search input */
 .search {
-  min-height: 38px;
+  min-height: 36px;
   padding: 0 12px;
   border-radius: var(--r-md);
   border: 1px solid var(--line-strong);
   background: var(--field);
   color: var(--text);
   font: 400 0.85rem/1 var(--font-sans);
+  transition: border-color var(--t-fast) ease, box-shadow var(--t-fast) ease;
 }
+
 .search:focus {
   outline: none;
   border-color: var(--accent);
@@ -2767,30 +2822,24 @@ iframe.browser {
   .admin-layout {
     flex-direction: column;
   }
+
   .sidebar {
     width: 100%;
     min-height: auto;
     position: static;
     border-right: 0;
     border-bottom: 1px solid var(--line);
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 12px;
   }
-}
 
-/* ==========================================================================
-   Simplification — design épuré
-   ========================================================================== */
-.top, .session-bar, .main > .topbar, .topbar-inner, .main .topbar {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-.card, .panel, .auth-card, .form-card, .modal, .stat {
-  box-shadow: none !important;
-}
-.card:hover, .panel:hover {
-  transform: none !important;
-}
-@media (prefers-reduced-motion: no-preference) {
-  main .wrap > *, .card, .panel, .auth-card {
-    animation: none !important;
+  .sidebar .brand {
+    width: 100%;
+    padding-bottom: 8px;
+  }
+
+  .sidebar .group {
+    display: none;
   }
 }
