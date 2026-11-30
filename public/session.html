@@ -101,13 +101,7 @@
         </svg>
       </button>
     </div>
-    <iframe
-      id="fr"
-      class="browser"
-      title="Navigateur Chromium"
-      onload="onFrameLoad()"
-      onerror="onFrameError()"
-    ></iframe>
+    <iframe id="fr" class="browser" title="Navigateur Chromium"></iframe>
     <div
       id="frameFallback"
       style="
@@ -132,10 +126,10 @@
       const browserPath = "/browser/" + encodeURIComponent(sessionId) + "/";
       document.getElementById("fr").src = browserPath;
       document.getElementById("openDirect").href = browserPath;
-      function onFrameLoad() {}
-      function onFrameError() {
+      const frame = document.getElementById("fr");
+      frame.addEventListener("error", () => {
         document.getElementById("frameFallback").style.display = "grid";
-      }
+      });
       // Show fallback if iframe stays blank for 8s
       setTimeout(() => {
         const f = document.getElementById("fr");
