@@ -265,7 +265,7 @@ proxy.on("error", (err, req, res) => {
 app.all("/browser*", (req, res) => {
   const su = getSessionUser(req);
   if (!su) return res.status(401).send("Unauthorized");
-  const userId = su.user.id;
+  const userId = su.user.user_id;
   const requestedSession = req.url.match(
     /^\/browser\/([0-9a-f-]{36})(?=\/|\?|$)/i,
   );
@@ -299,7 +299,7 @@ server.on("upgrade", async (req, socket, head) => {
     socket.destroy();
     return;
   }
-  const userId = su.user.id;
+  const userId = su.user.user_id;
   const requestedSession = req.url.match(
     /^\/browser\/([0-9a-f-]{36})(?=\/|\?|$)/i,
   );
