@@ -48,11 +48,10 @@
       }
     </style>
   </head>
-  <body data-page="session">
+  <body>
     <div class="session-bar">
       <span
         class="logo"
-        aria-hidden="true"
         style="width: 28px; height: 28px; font-size: 13px; border-radius: 9px"
         >C</span
       >
@@ -66,8 +65,7 @@
         class="theme-toggle"
         id="theme-toggle"
         type="button"
-        aria-label="Changer de thème"
-        title="Changer de thème"
+        aria-label="Thème"
         style="width: 32px; height: 32px"
       >
         <svg
@@ -78,8 +76,6 @@
           stroke-width="1.75"
           stroke-linecap="round"
           stroke-linejoin="round"
-          aria-hidden="true"
-          focusable="false"
         >
           <circle cx="12" cy="12" r="4" />
           <path
@@ -94,57 +90,17 @@
           stroke-width="1.75"
           stroke-linecap="round"
           stroke-linejoin="round"
-          aria-hidden="true"
-          focusable="false"
         >
           <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
         </svg>
       </button>
     </div>
     <iframe id="fr" class="browser" title="Navigateur Chromium"></iframe>
-    <div
-      id="frameFallback"
-      style="
-        display: none;
-        position: fixed;
-        inset: 56px 0 0 0;
-        place-items: center;
-        background: var(--bg);
-        color: var(--text-2);
-        text-align: center;
-        padding: 24px;
-      "
-    >
-      <div>
-        <p>Le navigateur ne s'affiche pas dans l'iframe.</p>
-        <a class="btn" href="#" id="openDirect">Ouvrir dans un nouvel onglet</a>
-      </div>
-    </div>
     <script src="/theme.js"></script>
     <script>
       const sessionId = location.pathname.split("/")[2];
       const browserPath = "/browser/" + encodeURIComponent(sessionId) + "/";
       document.getElementById("fr").src = browserPath;
-      document.getElementById("openDirect").href = browserPath;
-      const frame = document.getElementById("fr");
-      frame.addEventListener("error", () => {
-        document.getElementById("frameFallback").style.display = "grid";
-      });
-      // Show fallback if iframe stays blank for 8s
-      setTimeout(() => {
-        const f = document.getElementById("fr");
-        try {
-          if (
-            !f.contentDocument ||
-            !f.contentDocument.body ||
-            !f.contentDocument.body.innerHTML
-          ) {
-            document.getElementById("frameFallback").style.display = "grid";
-          }
-        } catch (e) {
-          document.getElementById("frameFallback").style.display = "grid";
-        }
-      }, 8000);
       async function csrf() {
         const r = await fetch("/api/csrf", { credentials: "same-origin" });
         const j = await r.json();
