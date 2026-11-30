@@ -213,9 +213,7 @@ app.get("/session/:id", requireAuthPage, (req, res) => {
 app.get("/settings", requireAuthPage, (req, res) =>
   res.sendFile(path.join(__dirname, "public", "settings.html")),
 );
-app.get("/profile", requireAuthPage, (req, res) =>
-  res.sendFile(path.join(__dirname, "public", "profile.html")),
-);
+app.get("/profile", requireAuthPage, (req, res) => res.redirect("/settings"));
 
 // --- admin pages ---
 app.get("/admin", requireAdminPage, (req, res) =>
