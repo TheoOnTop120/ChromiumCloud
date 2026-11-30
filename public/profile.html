@@ -10,16 +10,21 @@
   <body>
     <div class="topbar">
       <div class="container nav">
-        <div class="brand">
-          <div class="logo">C</div>
-          Chromium Cloud
-        </div>
-        <div class="nav-links">
+        <a class="brand" href="/" aria-label="Chromium Cloud, home">
+          <span class="logo">C</span>
+          <span class="brand-name">Chromium Cloud</span>
+        </a>
+        <div class="nav-links" id="primary-navigation">
           <a href="/dashboard">Dashboard</a>
           <a href="/session">Browser</a>
           <a href="/settings">Settings</a>
           <a href="/profile">Profile</a>
         </div>
+        <button class="nav-menu-toggle" type="button" aria-controls="primary-navigation" aria-expanded="false" aria-label="Open navigation menu" data-nav-toggle>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
         <div class="nav-actions">
           <button class="theme-toggle" data-theme-toggle aria-label="Theme">
             <svg
