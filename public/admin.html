@@ -289,21 +289,21 @@
       let sse = null;
       async function csrf() {
         if (csrfToken) return csrfToken;
-        const r = await fetch('/api/csrf', { credentials: 'same-origin' });
+        const r = await fetch("/api/csrf", { credentials: "same-origin" });
         const j = await r.json();
         csrfToken = j.csrfToken;
         return csrfToken;
       }
-      function toast(msg, type = 'success') {
-        const t = document.getElementById('toast');
+      function toast(msg, type = "success") {
+        const t = document.getElementById("toast");
         t.textContent = msg;
-        t.className = 'toast ' + type;
-        t.style.display = 'block';
+        t.className = "toast " + type;
+        t.style.display = "block";
         clearTimeout(t._t);
-        t._t = setTimeout(() => (t.style.display = 'none'), 3000);
+        t._t = setTimeout(() => (t.style.display = "none"), 3000);
       }
       function fmtDate(s) {
-        if (!s) return '-';
+        if (!s) return "-";
         try {
           return new Date(s).toLocaleString();
         } catch {
@@ -311,12 +311,12 @@
         }
       }
       function fmtMs(ms) {
-        if (ms == null) return '-';
+        if (ms == null) return "-";
         const s = Math.round(ms / 1000);
-        if (s < 60) return s + 's';
+        if (s < 60) return s + "s";
         const m = Math.round(s / 60);
-        if (m < 60) return m + 'min';
-        return Math.round(m / 60) + 'h';
+        if (m < 60) return m + "min";
+        return Math.round(m / 60) + "h";
       }
       function parseNum(str) {
         if (!str) return 0;
@@ -324,94 +324,94 @@
         return m ? parseFloat(m[1]) : 0;
       }
       function escapeHTML(value) {
-        return String(value ?? '').replace(
+        return String(value ?? "").replace(
           /[&<>"']/g,
           (char) =>
             ({
-              '&': '&amp;',
-              '<': '&lt;',
-              '>': '&gt;',
-              '"': '&quot;',
-              "'": '&#39;',
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
             })[char],
         );
       }
 
-      document.querySelectorAll('.nav[data-section]').forEach((n) => {
-        n.addEventListener('click', () => {
+      document.querySelectorAll(".nav[data-section]").forEach((n) => {
+        n.addEventListener("click", () => {
           document
-            .querySelectorAll('.nav')
-            .forEach((x) => x.classList.remove('active'));
-          n.classList.add('active');
+            .querySelectorAll(".nav")
+            .forEach((x) => x.classList.remove("active"));
+          n.classList.add("active");
           const sec = n.dataset.section;
           document
-            .querySelectorAll('.section')
-            .forEach((s) => s.classList.remove('active'));
-          document.getElementById(sec).classList.add('active');
-          document.getElementById('title').textContent = n.querySelector(
-            'span:nth-child(2)',
+            .querySelectorAll(".section")
+            .forEach((s) => s.classList.remove("active"));
+          document.getElementById(sec).classList.add("active");
+          document.getElementById("title").textContent = n.querySelector(
+            "span:nth-child(2)",
           )
-            ? n.querySelector('span:nth-child(2)').textContent
+            ? n.querySelector("span:nth-child(2)").textContent
             : n.textContent.trim();
           loadSection(sec);
         });
       });
 
       async function api(path, opts = {}) {
-        const r = await fetch(path, { credentials: 'same-origin', ...opts });
+        const r = await fetch(path, { credentials: "same-origin", ...opts });
         if (r.status === 401 || r.status === 403) {
-          location.href = '/login';
-          throw new Error('auth');
+          location.href = "/login";
+          throw new Error("auth");
         }
         return r;
       }
       async function loadSection(sec) {
-        if (sec === 'overview') await loadOverview();
-        if (sec === 'users') await loadUsers();
-        if (sec === 'sessions') await loadSessions();
-        if (sec === 'resources') await loadResources();
-        if (sec === 'audit') await loadAudit();
-        if (sec === 'settings') await loadSettings();
+        if (sec === "overview") await loadOverview();
+        if (sec === "users") await loadUsers();
+        if (sec === "sessions") await loadSessions();
+        if (sec === "resources") await loadResources();
+        if (sec === "audit") await loadAudit();
+        if (sec === "settings") await loadSettings();
       }
       function showModal(html) {
-        const m = document.getElementById('modal');
+        const m = document.getElementById("modal");
         m.innerHTML = html;
-        document.getElementById('modalBack').classList.add('show');
+        document.getElementById("modalBack").classList.add("show");
       }
       function closeModal() {
-        document.getElementById('modalBack').classList.remove('show');
+        document.getElementById("modalBack").classList.remove("show");
       }
-      document.getElementById('modalBack').addEventListener('click', (e) => {
-        if (e.target.id === 'modalBack') closeModal();
+      document.getElementById("modalBack").addEventListener("click", (e) => {
+        if (e.target.id === "modalBack") closeModal();
       });
 
       async function loadOverview() {
-        const r = await api('/api/admin/overview');
+        const r = await api("/api/admin/overview");
         const j = await r.json();
         const sys = j.system || {};
         const memUsedMB = Math.round((sys.memUsed || 0) / 1024 / 1024);
         const memTotalMB = Math.round((sys.memTotal || 0) / 1024 / 1024);
         const memAvailMB = Math.round((sys.memAvailable || 0) / 1024 / 1024);
-        const cpuLoad = (sys.loadavg || '0').split(' ')[0];
-        document.getElementById('ovGrid').innerHTML = `
+        const cpuLoad = (sys.loadavg || "0").split(" ")[0];
+        document.getElementById("ovGrid").innerHTML = `
     <div class="stat"><div class="label">Users</div><div class="value">${j.users}</div><div class="sub">accounts created</div></div>
     <div class="stat"><div class="label">Auth sessions</div><div class="value">${j.authSessions}</div><div class="sub">active</div></div>
     <div class="stat"><div class="label">Browsers</div><div class="value">${j.activeBrowsers}/${j.maxSessions}</div><div class="sub">${j.available} available</div></div>
     <div class="stat"><div class="label">RAM used</div><div class="value">${memUsedMB} MB</div><div class="sub">of ${memTotalMB} MB (${memAvailMB} free)</div></div>
-    <div class="stat"><div class="label">CPU load</div><div class="value">${cpuLoad}</div><div class="sub">${sys.cpuCount || ''} cores</div></div>
+    <div class="stat"><div class="label">CPU load</div><div class="value">${cpuLoad}</div><div class="sub">${sys.cpuCount || ""} cores</div></div>
     <div class="stat"><div class="label">Uptime</div><div class="value">${Math.round((sys.uptime || 0) / 3600)} h</div><div class="sub">${Math.round((sys.uptime || 0) / 60)} min</div></div>
   `;
-        const tb = document.getElementById('ovSessions');
-        tb.innerHTML = '';
+        const tb = document.getElementById("ovSessions");
+        tb.innerHTML = "";
         for (const s of j.containers || []) {
           trackHistory(s);
-          const tr = document.createElement('tr');
-          tr.innerHTML = `<td><strong>${escapeHTML(s.user ? s.user.username : 'user ' + s.userId)}</strong></td>
-      <td><span class="badge ${s.running ? 'run' : 'off'}">${escapeHTML(s.state)}</span></td>
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td><strong>${escapeHTML(s.user ? s.user.username : "user " + s.userId)}</strong></td>
+      <td><span class="badge ${s.running ? "run" : "off"}">${escapeHTML(s.state)}</span></td>
       <td>${escapeHTML(fmtDate(s.startedAt))}</td>
       <td>${escapeHTML(fmtMs(s.idleMs))}</td>
-      <td>${escapeHTML(s.stats ? s.stats.cpu : '-')}</td>
-      <td>${escapeHTML(s.stats ? s.stats.memUsage : '-')}</td>
+      <td>${escapeHTML(s.stats ? s.stats.cpu : "-")}</td>
+      <td>${escapeHTML(s.stats ? s.stats.memUsage : "-")}</td>
       <td><button class="btn sm" onclick="sessionStop(${s.userId})">Stop</button></td>`;
           tb.appendChild(tr);
         }
@@ -419,22 +419,22 @@
           tb.innerHTML =
             '<tr><td colspan="7" class="empty">No active sessions</td></tr>';
         }
-        const svc = document.getElementById('svcBody');
-        svc.innerHTML = '';
+        const svc = document.getElementById("svcBody");
+        svc.innerHTML = "";
         const services = [
-          ['Gateway (Node.js)', 'OK', 'Port 3000'],
-          ['Nginx Proxy Manager', 'OK', 'HTTPS proxy'],
-          ['Docker', 'OK', 'Orchestration'],
-          ['SQLite', 'OK', '/data/chromium-multi.sqlite'],
+          ["Gateway (Node.js)", "OK", "Port 3000"],
+          ["Nginx Proxy Manager", "OK", "HTTPS proxy"],
+          ["Docker", "OK", "Orchestration"],
+          ["SQLite", "OK", "/data/chromium-multi.sqlite"],
         ];
         for (const [name, state, detail] of services) {
-          const tr = document.createElement('tr');
+          const tr = document.createElement("tr");
           tr.innerHTML = `<td>${name}</td><td><span class="badge ok">${state}</span></td><td class="small muted">${detail}</td>`;
           svc.appendChild(tr);
         }
       }
 
-      let userSort = { key: 'id', dir: 1 };
+      let userSort = { key: "id", dir: 1 };
       let usersCache = [];
       function sortUsers(key) {
         if (userSort.key === key) userSort.dir *= -1;
@@ -449,52 +449,52 @@
       }
       function renderUsers() {
         const q = (
-          document.getElementById('userSearch')?.value || ''
+          document.getElementById("userSearch")?.value || ""
         ).toLowerCase();
         let rows = usersCache.filter(
           (u) =>
             !q ||
             u.username.toLowerCase().includes(q) ||
-            (u.email || '').toLowerCase().includes(q),
+            (u.email || "").toLowerCase().includes(q),
         );
         rows.sort((a, b) => {
           let va = a[userSort.key],
             vb = b[userSort.key];
-          if (va == null) va = '';
-          if (vb == null) vb = '';
-          if (typeof va === 'number') return (va - vb) * userSort.dir;
+          if (va == null) va = "";
+          if (vb == null) vb = "";
+          if (typeof va === "number") return (va - vb) * userSort.dir;
           return String(va).localeCompare(String(vb)) * userSort.dir;
         });
-        const tb = document.getElementById('usersBody');
-        tb.innerHTML = '';
+        const tb = document.getElementById("usersBody");
+        tb.innerHTML = "";
         for (const u of rows) {
-          const tr = document.createElement('tr');
+          const tr = document.createElement("tr");
           tr.innerHTML = `<td>${u.id}</td>
-      <td><strong>${escapeHTML(u.username)}</strong>${u.email ? `<br><span class="small muted">${escapeHTML(u.email)}</span>` : ''}</td>
-      <td><span class="badge ${u.role === 'admin' ? 'warn' : 'run'}">${escapeHTML(u.role)}</span></td>
-      <td><span class="badge ${u.active ? 'ok' : 'off'}">${u.active ? 'active' : 'inactive'}</span></td>
+      <td><strong>${escapeHTML(u.username)}</strong>${u.email ? `<br><span class="small muted">${escapeHTML(u.email)}</span>` : ""}</td>
+      <td><span class="badge ${u.role === "admin" ? "warn" : "run"}">${escapeHTML(u.role)}</span></td>
+      <td><span class="badge ${u.active ? "ok" : "off"}">${u.active ? "active" : "inactive"}</span></td>
       <td>${escapeHTML(fmtDate(u.last_login_at))}</td>
-      <td><span class="badge ${u.hasActiveSession ? 'run' : 'off'}">${u.hasActiveSession ? 'active' : '-'}</span></td>
+      <td><span class="badge ${u.hasActiveSession ? "run" : "off"}">${u.hasActiveSession ? "active" : "-"}</span></td>
       <td></td>`;
-          const td = tr.querySelector('td:last-child');
-          const b1 = document.createElement('button');
-          b1.textContent = u.active ? 'Disable' : 'Enable';
-          b1.className = 'btn sm ' + (u.active ? 'danger' : 'success');
+          const td = tr.querySelector("td:last-child");
+          const b1 = document.createElement("button");
+          b1.textContent = u.active ? "Disable" : "Enable";
+          b1.className = "btn sm " + (u.active ? "danger" : "success");
           b1.onclick = () => toggleUser(u.id, !u.active);
           td.appendChild(b1);
-          const b2 = document.createElement('button');
-          b2.textContent = 'Pwd';
-          b2.className = 'btn sm';
+          const b2 = document.createElement("button");
+          b2.textContent = "Pwd";
+          b2.className = "btn sm";
           b2.onclick = () => resetPwd(u.id);
           td.appendChild(b2);
-          const b3 = document.createElement('button');
-          b3.textContent = 'Reset';
-          b3.className = 'btn sm warn';
+          const b3 = document.createElement("button");
+          b3.textContent = "Reset";
+          b3.className = "btn sm warn";
           b3.onclick = () => resetAccess(u.id, u.username);
           td.appendChild(b3);
-          const b4 = document.createElement('button');
-          b4.textContent = 'Delete';
-          b4.className = 'btn sm danger';
+          const b4 = document.createElement("button");
+          b4.textContent = "Delete";
+          b4.className = "btn sm danger";
           b4.onclick = () => delUser(u.id, u.username);
           td.appendChild(b4);
           tb.appendChild(tr);
@@ -504,25 +504,25 @@
         }
       }
       async function loadUsers() {
-        const r = await api('/api/admin/users');
+        const r = await api("/api/admin/users");
         const j = await r.json();
         usersCache = j.users || [];
         renderUsers();
       }
       async function createUser() {
-        const u = document.getElementById('nu').value.trim();
-        const p = document.getElementById('np').value;
-        const r = document.getElementById('nr').value;
-        const e = document.getElementById('ne').value.trim();
-        const s = document.getElementById('cstatus');
-        s.textContent = '';
-        const res = await fetch('/api/admin/users', {
-          method: 'POST',
-          credentials: 'same-origin',
+        const u = document.getElementById("nu").value.trim();
+        const p = document.getElementById("np").value;
+        const r = document.getElementById("nr").value;
+        const e = document.getElementById("ne").value.trim();
+        const s = document.getElementById("cstatus");
+        s.textContent = "";
+        const res = await fetch("/api/admin/users", {
+          method: "POST",
+          credentials: "same-origin",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
             Origin: location.origin,
-            'X-CSRF-Token': await csrf(),
+            "X-CSRF-Token": await csrf(),
           },
           body: JSON.stringify({
             username: u,
@@ -533,29 +533,29 @@
         });
         const j = await res.json().catch(() => ({}));
         if (!res.ok) {
-          s.textContent = j.error || 'Error';
-          toast(j.error || 'Error', 'error');
+          s.textContent = j.error || "Error";
+          toast(j.error || "Error", "error");
           return;
         }
-        s.textContent = 'Created (id ' + j.id + ')';
-        toast('User created', 'success');
-        document.getElementById('nu').value = '';
-        document.getElementById('np').value = '';
-        document.getElementById('ne').value = '';
+        s.textContent = "Created (id " + j.id + ")";
+        toast("User created", "success");
+        document.getElementById("nu").value = "";
+        document.getElementById("np").value = "";
+        document.getElementById("ne").value = "";
         loadUsers();
       }
       async function toggleUser(id, active) {
-        await fetch('/api/admin/users/' + id, {
-          method: 'PATCH',
-          credentials: 'same-origin',
+        await fetch("/api/admin/users/" + id, {
+          method: "PATCH",
+          credentials: "same-origin",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
             Origin: location.origin,
-            'X-CSRF-Token': await csrf(),
+            "X-CSRF-Token": await csrf(),
           },
           body: JSON.stringify({ active }),
         });
-        toast(active ? 'User enabled' : 'User disabled', 'success');
+        toast(active ? "User enabled" : "User disabled", "success");
         loadUsers();
       }
       async function resetPwd(id) {
@@ -564,24 +564,24 @@
         );
       }
       async function doResetPwd(id) {
-        const p = document.getElementById('mp').value;
-        const res = await fetch('/api/admin/users/' + id, {
-          method: 'PATCH',
-          credentials: 'same-origin',
+        const p = document.getElementById("mp").value;
+        const res = await fetch("/api/admin/users/" + id, {
+          method: "PATCH",
+          credentials: "same-origin",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
             Origin: location.origin,
-            'X-CSRF-Token': await csrf(),
+            "X-CSRF-Token": await csrf(),
           },
           body: JSON.stringify({ password: p }),
         });
         const j = await res.json().catch(() => ({}));
         if (!res.ok) {
-          toast(j.error || 'Error', 'error');
+          toast(j.error || "Error", "error");
           return;
         }
         closeModal();
-        toast('Password updated', 'success');
+        toast("Password updated", "success");
       }
       async function resetAccess(id, name) {
         showModal(
@@ -589,18 +589,18 @@
         );
       }
       async function doResetAccess(id) {
-        const res = await fetch('/api/admin/users/' + id + '/reset-access', {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { Origin: location.origin, 'X-CSRF-Token': await csrf() },
+        const res = await fetch("/api/admin/users/" + id + "/reset-access", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { Origin: location.origin, "X-CSRF-Token": await csrf() },
         });
         const j = await res.json().catch(() => ({}));
         if (!res.ok) {
-          toast(j.error || 'Error', 'error');
+          toast(j.error || "Error", "error");
           return;
         }
         closeModal();
-        toast('Access reset', 'success');
+        toast("Access reset", "success");
         loadUsers();
         loadSessions();
       }
@@ -610,39 +610,39 @@
         );
       }
       async function doDelUser(id) {
-        const res = await fetch('/api/admin/users/' + id, {
-          method: 'DELETE',
-          credentials: 'same-origin',
-          headers: { Origin: location.origin, 'X-CSRF-Token': await csrf() },
+        const res = await fetch("/api/admin/users/" + id, {
+          method: "DELETE",
+          credentials: "same-origin",
+          headers: { Origin: location.origin, "X-CSRF-Token": await csrf() },
         });
         const j = await res.json().catch(() => ({}));
         if (!res.ok) {
-          toast(j.error || 'Error', 'error');
+          toast(j.error || "Error", "error");
           return;
         }
         closeModal();
-        toast('User deleted', 'success');
+        toast("User deleted", "success");
         loadUsers();
         loadSessions();
         loadOverview();
       }
 
       async function loadSessions() {
-        const r = await api('/api/admin/sessions');
+        const r = await api("/api/admin/sessions");
         const j = await r.json();
-        const tb = document.getElementById('sessionsBody');
-        tb.innerHTML = '';
+        const tb = document.getElementById("sessionsBody");
+        tb.innerHTML = "";
         for (const s of j.all || []) {
           if (!s.running) continue;
           trackHistory(s);
-          const tr = document.createElement('tr');
-          tr.innerHTML = `<td><strong>${escapeHTML(s.user ? s.user.username : 'user ' + s.userId)}</strong></td>
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td><strong>${escapeHTML(s.user ? s.user.username : "user " + s.userId)}</strong></td>
       <td>${escapeHTML(s.name)}</td>
       <td><span class="badge run">${escapeHTML(s.state)}</span></td>
       <td>${escapeHTML(fmtDate(s.startedAt))}</td>
       <td>${escapeHTML(fmtMs(s.idleMs))}</td>
-      <td>${escapeHTML(s.stats ? s.stats.cpu : '-')}</td>
-      <td>${escapeHTML(s.stats ? s.stats.memUsage : '-')}</td>
+      <td>${escapeHTML(s.stats ? s.stats.cpu : "-")}</td>
+      <td>${escapeHTML(s.stats ? s.stats.memUsage : "-")}</td>
       <td><button class="btn sm" onclick="sessionStop(${s.userId})">Stop</button> <button class="btn sm warn" onclick="sessionRestart(${s.userId})">Restart</button></td>`;
           tb.appendChild(tr);
         }
@@ -650,11 +650,11 @@
           tb.innerHTML =
             '<tr><td colspan="8" class="empty">No active sessions</td></tr>';
         }
-        const ib = document.getElementById('inactiveBody');
-        ib.innerHTML = '';
+        const ib = document.getElementById("inactiveBody");
+        ib.innerHTML = "";
         for (const s of j.inactive || []) {
-          const tr = document.createElement('tr');
-          tr.innerHTML = `<td><strong>${escapeHTML(s.user ? s.user.username : 'user ' + s.userId)}</strong></td><td><span class="badge off">absent</span></td><td><button class="btn sm success" onclick="startUserBrowser(${s.userId})">Start</button></td>`;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td><strong>${escapeHTML(s.user ? s.user.username : "user " + s.userId)}</strong></td><td><span class="badge off">absent</span></td><td><button class="btn sm success" onclick="startUserBrowser(${s.userId})">Start</button></td>`;
           ib.appendChild(tr);
         }
         if (!(j.inactive || []).length) {
@@ -662,12 +662,12 @@
         }
       }
       async function sessionStop(uid) {
-        await fetch('/api/admin/sessions/' + uid + '/stop', {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { Origin: location.origin, 'X-CSRF-Token': await csrf() },
+        await fetch("/api/admin/sessions/" + uid + "/stop", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { Origin: location.origin, "X-CSRF-Token": await csrf() },
         });
-        toast('Session stopped', 'success');
+        toast("Session stopped", "success");
         loadSessions();
         loadOverview();
       }
@@ -677,28 +677,28 @@
         );
       }
       async function doRestart(uid) {
-        const res = await fetch('/api/admin/sessions/' + uid + '/restart', {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { Origin: location.origin, 'X-CSRF-Token': await csrf() },
+        const res = await fetch("/api/admin/sessions/" + uid + "/restart", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { Origin: location.origin, "X-CSRF-Token": await csrf() },
         });
         const j = await res.json().catch(() => ({}));
         if (!res.ok) {
-          toast(j.error || 'Error', 'error');
+          toast(j.error || "Error", "error");
           return;
         }
         closeModal();
-        toast('Browser restarted', 'success');
+        toast("Browser restarted", "success");
         loadSessions();
         loadOverview();
       }
       async function startUserBrowser(uid) {
-        await fetch('/api/admin/sessions/' + uid + '/restart', {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { Origin: location.origin, 'X-CSRF-Token': await csrf() },
+        await fetch("/api/admin/sessions/" + uid + "/restart", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { Origin: location.origin, "X-CSRF-Token": await csrf() },
         }).catch(() => null);
-        toast('Start requested', 'success');
+        toast("Start requested", "success");
         setTimeout(() => {
           loadSessions();
           loadOverview();
@@ -706,14 +706,14 @@
       }
 
       async function loadResources() {
-        const r = await api('/api/admin/resources');
+        const r = await api("/api/admin/resources");
         const j = await r.json();
         const sys = j.system || {};
         const memUsedMB = Math.round((sys.memUsed || 0) / 1024 / 1024);
         const memTotalMB = Math.round((sys.memTotal || 0) / 1024 / 1024);
         const memAvailMB = Math.round((sys.memAvailable || 0) / 1024 / 1024);
-        const cpuLoad = (sys.loadavg || '0').split(' ')[0];
-        document.getElementById('resGrid').innerHTML = `
+        const cpuLoad = (sys.loadavg || "0").split(" ")[0];
+        document.getElementById("resGrid").innerHTML = `
     <div class="stat"><div class="label">Total RAM</div><div class="value">${memTotalMB} MB</div></div>
     <div class="stat"><div class="label">Available RAM</div><div class="value">${memAvailMB} MB</div></div>
     <div class="stat"><div class="label">Used RAM</div><div class="value">${memUsedMB} MB</div></div>
@@ -721,12 +721,12 @@
     <div class="stat"><div class="label">Uptime</div><div class="value">${Math.round((sys.uptime || 0) / 3600)} h</div></div>
     <div class="stat"><div class="label">Active browsers</div><div class="value">${(j.sessions || []).filter((s) => s.running).length}/${j.maxSessions}</div></div>
   `;
-        const tb = document.getElementById('resBody');
-        tb.innerHTML = '';
+        const tb = document.getElementById("resBody");
+        tb.innerHTML = "";
         for (const s of j.sessions || []) {
           if (!s.running) continue;
-          const tr = document.createElement('tr');
-          tr.innerHTML = `<td>${escapeHTML(s.name)}</td><td>${escapeHTML(s.user ? s.user.username : 'user ' + s.userId)}</td><td>${escapeHTML(s.stats ? s.stats.cpu : '-')}</td><td>${escapeHTML(s.stats ? s.stats.memUsage : '-')}</td><td>${escapeHTML(s.stats ? s.stats.pids : '-')}</td>`;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>${escapeHTML(s.name)}</td><td>${escapeHTML(s.user ? s.user.username : "user " + s.userId)}</td><td>${escapeHTML(s.stats ? s.stats.cpu : "-")}</td><td>${escapeHTML(s.stats ? s.stats.memUsage : "-")}</td><td>${escapeHTML(s.stats ? s.stats.pids : "-")}</td>`;
           tb.appendChild(tr);
         }
         if (!tb.children.length) {
@@ -736,13 +736,13 @@
       }
 
       async function loadAudit() {
-        const r = await api('/api/admin/audit?limit=200');
+        const r = await api("/api/admin/audit?limit=200");
         const j = await r.json();
-        const tb = document.getElementById('auditBody');
-        tb.innerHTML = '';
+        const tb = document.getElementById("auditBody");
+        tb.innerHTML = "";
         for (const e of j.entries || []) {
-          const tr = document.createElement('tr');
-          tr.innerHTML = `<td>${escapeHTML(fmtDate(e.created_at))}</td><td><strong>${escapeHTML(e.actor_username || '-')}</strong></td><td><span class="badge run">${escapeHTML(e.action)}</span></td><td>${escapeHTML(e.target_type || '')} ${escapeHTML(e.target_id || '')}</td><td class="small">${escapeHTML(e.details || '')}</td>`;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>${escapeHTML(fmtDate(e.created_at))}</td><td><strong>${escapeHTML(e.actor_username || "-")}</strong></td><td><span class="badge run">${escapeHTML(e.action)}</span></td><td>${escapeHTML(e.target_type || "")} ${escapeHTML(e.target_id || "")}</td><td class="small">${escapeHTML(e.details || "")}</td>`;
           tb.appendChild(tr);
         }
         if (!(j.entries || []).length) {
@@ -752,9 +752,9 @@
       }
 
       async function loadSettings() {
-        const r = await api('/api/admin/settings');
+        const r = await api("/api/admin/settings");
         const j = await r.json();
-        document.getElementById('settingsCard').innerHTML = `
+        document.getElementById("settingsCard").innerHTML = `
     <h3>Platform settings</h3>
     <table><tr><th>Setting</th><th>Value</th></tr>
     <tr><td>Max concurrent sessions</td><td><strong>${j.maxSessions}</strong></td></tr>
@@ -780,13 +780,13 @@
       }
 
       function drawSysChart() {
-        const c = document.getElementById('sysChart');
+        const c = document.getElementById("sysChart");
         if (!c) return;
-        const ctx = c.getContext('2d');
+        const ctx = c.getContext("2d");
         const w = (c.width = c.offsetWidth * 2);
         const hh = (c.height = c.offsetHeight * 2);
         ctx.clearRect(0, 0, w, hh);
-        ctx.strokeStyle = '#e5e7eb';
+        ctx.strokeStyle = "#e5e7eb";
         ctx.lineWidth = 1;
         for (let i = 0; i <= 4; i++) {
           const y = (hh / 4) * i;
@@ -807,18 +807,18 @@
           });
           ctx.stroke();
         };
-        draw(sysHistory.cpu, '#2563eb');
-        draw(sysHistory.ram, '#16a34a');
+        draw(sysHistory.cpu, "#2563eb");
+        draw(sysHistory.ram, "#16a34a");
       }
 
       function startSSE() {
         if (sse) sse.close();
-        sse = new EventSource('/api/admin/events', { withCredentials: true });
+        sse = new EventSource("/api/admin/events", { withCredentials: true });
         sse.onmessage = (ev) => {
           try {
             const d = JSON.parse(ev.data);
             const cpu =
-              parseFloat((d.system.loadavg || '0').split(' ')[0]) || 0;
+              parseFloat((d.system.loadavg || "0").split(" ")[0]) || 0;
             const ramPct = d.system.memTotal
               ? (d.system.memUsed / d.system.memTotal) * 100
               : 0;
@@ -837,65 +837,65 @@
       }
 
       function exportData(type) {
-        const a = document.createElement('a');
-        a.href = '/api/admin/export/' + type;
-        a.download = type + '.csv';
+        const a = document.createElement("a");
+        a.href = "/api/admin/export/" + type;
+        a.download = type + ".csv";
         document.body.appendChild(a);
         a.click();
         a.remove();
-        toast('Export started', 'success');
+        toast("Export started", "success");
       }
       function globalSearchFn() {
-        const q = document.getElementById('globalSearch').value.toLowerCase();
+        const q = document.getElementById("globalSearch").value.toLowerCase();
         if (!q) return;
         document
-          .querySelectorAll('.section.active table tbody tr')
+          .querySelectorAll(".section.active table tbody tr")
           .forEach((tr) => {
             tr.style.display = tr.textContent.toLowerCase().includes(q)
-              ? ''
-              : 'none';
+              ? ""
+              : "none";
           });
       }
       async function refreshAll() {
-        const active = document.querySelector('.nav.active').dataset.section;
+        const active = document.querySelector(".nav.active").dataset.section;
         await loadSection(active);
-        toast('Refreshed', 'success');
+        toast("Refreshed", "success");
       }
 
       setInterval(() => {
-        document.getElementById('clock').textContent =
+        document.getElementById("clock").textContent =
           new Date().toLocaleTimeString();
       }, 1000);
       // route-based section activation
       (function () {
         const map = {
-          '/admin': 'overview',
-          '/admin/': 'overview',
-          '/admin/users': 'users',
-          '/admin/sessions': 'sessions',
-          '/admin/resources': 'resources',
-          '/admin/logs': 'audit',
-          '/admin/settings': 'settings',
-          '/admin/audit': 'audit',
+          "/admin": "overview",
+          "/admin/": "overview",
+          "/admin/users": "users",
+          "/admin/sessions": "sessions",
+          "/admin/resources": "resources",
+          "/admin/logs": "audit",
+          "/admin/settings": "settings",
+          "/admin/audit": "audit",
         };
-        const sec = map[location.pathname] || 'overview';
-        if (sec !== 'overview') {
+        const sec = map[location.pathname] || "overview";
+        if (sec !== "overview") {
           document
-            .querySelectorAll('.nav')
-            .forEach((x) => x.classList.remove('active'));
+            .querySelectorAll(".nav")
+            .forEach((x) => x.classList.remove("active"));
           const nav = document.querySelector(
             '.nav[data-section="' + sec + '"]',
           );
-          if (nav) nav.classList.add('active');
+          if (nav) nav.classList.add("active");
           document
-            .querySelectorAll('.section')
-            .forEach((s) => s.classList.remove('active'));
+            .querySelectorAll(".section")
+            .forEach((s) => s.classList.remove("active"));
           const el = document.getElementById(sec);
-          if (el) el.classList.add('active');
-          const t = document.getElementById('title');
+          if (el) el.classList.add("active");
+          const t = document.getElementById("title");
           if (t && nav)
-            t.textContent = nav.querySelector('span:nth-child(2)')
-              ? nav.querySelector('span:nth-child(2)').textContent
+            t.textContent = nav.querySelector("span:nth-child(2)")
+              ? nav.querySelector("span:nth-child(2)").textContent
               : nav.textContent.trim();
           loadSection(sec);
         }
@@ -903,15 +903,15 @@
       loadOverview();
       startSSE();
       setInterval(() => {
-        const active = document.querySelector('.nav.active').dataset.section;
+        const active = document.querySelector(".nav.active").dataset.section;
         if (
-          active === 'overview' ||
-          active === 'resources' ||
-          active === 'sessions'
+          active === "overview" ||
+          active === "resources" ||
+          active === "sessions"
         )
           loadSection(active);
       }, 15000);
     </script>
-  <script src="/theme.js"></script>
-</body>
+    <script src="/theme.js"></script>
+  </body>
 </html>

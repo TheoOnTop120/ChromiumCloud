@@ -1,10 +1,10 @@
-'use strict';
-const { DatabaseSync } = require('node:sqlite');
-const crypto = require('node:crypto');
-const fs = require('node:fs');
-const path = require('node:path');
+"use strict";
+const { DatabaseSync } = require("node:sqlite");
+const crypto = require("node:crypto");
+const fs = require("node:fs");
+const path = require("node:path");
 
-const DB_PATH = process.env.DB_PATH || '/data/chromium-multi.sqlite';
+const DB_PATH = process.env.DB_PATH || "/data/chromium-multi.sqlite";
 
 let db;
 function getDb() {
@@ -12,8 +12,8 @@ function getDb() {
   const dir = path.dirname(DB_PATH);
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
   db = new DatabaseSync(DB_PATH);
-  db.exec('PRAGMA journal_mode = WAL;');
-  db.exec('PRAGMA foreign_keys = ON;');
+  db.exec("PRAGMA journal_mode = WAL;");
+  db.exec("PRAGMA foreign_keys = ON;");
   migrate(db);
   return db;
 }
@@ -69,12 +69,12 @@ function migrate(database) {
     CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_log(created_at);
   `);
   // backward-compat columns
-  tryAlter('ALTER TABLE users ADD COLUMN last_login_at TEXT;');
-  tryAlter('ALTER TABLE users ADD COLUMN display_name TEXT;');
-  tryAlter('ALTER TABLE users ADD COLUMN updated_at TEXT;');
-  const users = database.prepare('SELECT id FROM users').all();
+  tryAlter("ALTER TABLE users ADD COLUMN last_login_at TEXT;");
+  tryAlter("ALTER TABLE users ADD COLUMN display_name TEXT;");
+  tryAlter("ALTER TABLE users ADD COLUMN updated_at TEXT;");
+  const users = database.prepare("SELECT id FROM users").all();
   const addBrowserSession = database.prepare(
-    'INSERT OR IGNORE INTO browser_sessions (id, user_id) VALUES (?, ?)',
+    "INSERT OR IGNORE INTO browser_sessions (id, user_id) VALUES (?, ?)",
   );
   for (const user of users) addBrowserSession.run(crypto.randomUUID(), user.id);
 }
@@ -89,14 +89,14 @@ function addHours(date, h) {
 function createUser({
   username,
   passwordHash,
-  role = 'user',
+  role = "user",
   email = null,
   active = 1,
   displayName = null,
 }) {
   const d = getDb();
   const stmt = d.prepare(
-    'INSERT INTO users (username,email,display_name,password_hash,role,active) VALUES (?,?,?,?,?,?)',
+    "INSERT INTO users (username,email,display_name,password_hash,role,active) VALUES (?,?,?,?,?,?)",
   );
   const info = stmt.run(
     username,
@@ -112,7 +112,7 @@ function createUser({
 function getUserByUsername(username) {
   const d = getDb();
   return (
-    d.prepare('SELECT * FROM users WHERE username = ?').get(username) || null
+    d.prepare("SELECT * FROM users WHERE username = ?").get(username) || null
   );
 }
 
@@ -121,7 +121,7 @@ function getUserById(id) {
   return (
     d
       .prepare(
-        'SELECT id,username,email,display_name,role,active,created_at,last_login_at FROM users WHERE id = ?',
+        "SELECT id,username,email,display_name,role,active,created_at,last_login_at FROM users WHERE id = ?",
       )
       .get(id) || null
   );
@@ -131,7 +131,7 @@ function listUsers() {
   const d = getDb();
   return d
     .prepare(
-      'SELECT id,username,email,display_name,role,active,created_at,last_login_at FROM users ORDER BY id',
+      "SELECT id,username,email,display_name,role,active,created_at,last_login_at FROM users ORDER BY id",
     )
     .all();
 }
@@ -141,50 +141,50 @@ function updateUser(id, fields) {
   const sets = [];
   const vals = [];
   if (fields.passwordHash !== undefined) {
-    sets.push('password_hash = ?');
+    sets.push("password_hash = ?");
     vals.push(fields.passwordHash);
   }
   if (fields.role !== undefined) {
-    sets.push('role = ?');
+    sets.push("role = ?");
     vals.push(fields.role);
   }
   if (fields.active !== undefined) {
-    sets.push('active = ?');
+    sets.push("active = ?");
     vals.push(fields.active ? 1 : 0);
   }
   if (fields.email !== undefined) {
-    sets.push('email = ?');
+    sets.push("email = ?");
     vals.push(fields.email);
   }
   if (fields.displayName !== undefined) {
-    sets.push('display_name = ?');
+    sets.push("display_name = ?");
     vals.push(fields.displayName);
   }
   if (fields.lastLoginAt !== undefined) {
-    sets.push('last_login_at = ?');
+    sets.push("last_login_at = ?");
     vals.push(fields.lastLoginAt);
   }
   if (sets.length === 0) return;
   vals.push(id);
-  d.prepare(`UPDATE users SET ${sets.join(', ')} WHERE id = ?`).run(...vals);
+  d.prepare(`UPDATE users SET ${sets.join(", ")} WHERE id = ?`).run(...vals);
 }
 
 function deleteUser(id) {
   const d = getDb();
-  d.prepare('DELETE FROM users WHERE id = ?').run(id);
+  d.prepare("DELETE FROM users WHERE id = ?").run(id);
 }
 
 function ensureBrowserSession(userId) {
   const d = getDb();
   let session = d
-    .prepare('SELECT * FROM browser_sessions WHERE user_id = ?')
+    .prepare("SELECT * FROM browser_sessions WHERE user_id = ?")
     .get(userId);
   if (!session) {
     d.prepare(
-      'INSERT OR IGNORE INTO browser_sessions (id, user_id) VALUES (?, ?)',
+      "INSERT OR IGNORE INTO browser_sessions (id, user_id) VALUES (?, ?)",
     ).run(crypto.randomUUID(), userId);
     session = d
-      .prepare('SELECT * FROM browser_sessions WHERE user_id = ?')
+      .prepare("SELECT * FROM browser_sessions WHERE user_id = ?")
       .get(userId);
   }
   return session || null;
@@ -192,7 +192,7 @@ function ensureBrowserSession(userId) {
 
 function getBrowserSessionById(id) {
   return (
-    getDb().prepare('SELECT * FROM browser_sessions WHERE id = ?').get(id) ||
+    getDb().prepare("SELECT * FROM browser_sessions WHERE id = ?").get(id) ||
     null
   );
 }
@@ -210,7 +210,7 @@ function createSession(userId, tokenHash, csrfTokenHash, ttlHours = 8) {
   const expires = addHours(new Date(), ttlHours);
   const info = d
     .prepare(
-      'INSERT INTO sessions (user_id,token_hash,csrf_token_hash,expires_at) VALUES (?,?,?,?)',
+      "INSERT INTO sessions (user_id,token_hash,csrf_token_hash,expires_at) VALUES (?,?,?,?)",
     )
     .run(userId, tokenHash, csrfTokenHash, expires);
   return Number(info.lastInsertRowid);
@@ -232,7 +232,7 @@ function getActiveSession(tokenHash) {
 
 function touchSession(sessionId) {
   const d = getDb();
-  d.prepare('UPDATE sessions SET last_seen = ? WHERE id = ?').run(
+  d.prepare("UPDATE sessions SET last_seen = ? WHERE id = ?").run(
     nowIso(),
     sessionId,
   );
@@ -240,28 +240,28 @@ function touchSession(sessionId) {
 
 function revokeSession(tokenHash) {
   const d = getDb();
-  d.prepare('DELETE FROM sessions WHERE token_hash = ?').run(tokenHash);
+  d.prepare("DELETE FROM sessions WHERE token_hash = ?").run(tokenHash);
 }
 
 function revokeAllUserSessions(userId) {
   const d = getDb();
-  d.prepare('DELETE FROM sessions WHERE user_id = ?').run(userId);
+  d.prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
 }
 
 function cleanupExpiredSessions() {
   const d = getDb();
-  d.prepare('DELETE FROM sessions WHERE expires_at < ?').run(nowIso());
+  d.prepare("DELETE FROM sessions WHERE expires_at < ?").run(nowIso());
 }
 
 function countUsers() {
   const d = getDb();
-  return d.prepare('SELECT COUNT(*) AS c FROM users').get().c;
+  return d.prepare("SELECT COUNT(*) AS c FROM users").get().c;
 }
 
 function countActiveAuthSessions() {
   const d = getDb();
   return d
-    .prepare('SELECT COUNT(*) AS c FROM sessions WHERE expires_at >= ?')
+    .prepare("SELECT COUNT(*) AS c FROM sessions WHERE expires_at >= ?")
     .get(nowIso()).c;
 }
 
@@ -274,7 +274,7 @@ function createAuditLog({
 }) {
   const d = getDb();
   d.prepare(
-    'INSERT INTO audit_log (actor_user_id,action,target_type,target_id,details) VALUES (?,?,?,?,?)',
+    "INSERT INTO audit_log (actor_user_id,action,target_type,target_id,details) VALUES (?,?,?,?,?)",
   ).run(
     actorUserId,
     action,
