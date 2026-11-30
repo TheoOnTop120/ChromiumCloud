@@ -327,7 +327,9 @@ function systemStats() {
 }
 
 // periodic cleanup
-setInterval(cleanupIdle, 5 * 60 * 1000);
+if (require.main === module) {
+  setInterval(cleanupIdle, 5 * 60 * 1000);
+}
 
 module.exports = {
   containerName,

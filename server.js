@@ -98,16 +98,18 @@ function bootstrapAdmin() {
     console.log(`Bootstrap admin created: username=${username} id=${id}`);
   })().catch((e) => console.error('bootstrap admin failed:', e));
 }
-bootstrapAdmin();
+if (require.main === module) bootstrapAdmin();
 
-setInterval(
-  () => {
-    try {
-      db.cleanupExpiredSessions();
-    } catch (e) {}
-  },
-  10 * 60 * 1000,
-);
+if (require.main === module) {
+  setInterval(
+    () => {
+      try {
+        db.cleanupExpiredSessions();
+      } catch (e) {}
+    },
+    10 * 60 * 1000,
+  );
+}
 
 const proxy = httpProxy.createProxyServer({
   ws: true,
@@ -960,6 +962,10 @@ server.on('upgrade', async (req, socket, head) => {
   proxy.ws(req, socket, head, { target });
 });
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`chromium-cloud gateway listening on ${PORT}`);
-});
+if (require.main === module) {
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log(`chromium-cloud gateway listening on ${PORT}`);
+  });
+}
+
+module.exports = { app, server };
