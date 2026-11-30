@@ -27,7 +27,6 @@
         >
         <div class="top-actions">
           <a class="btn ghost sm" href="/session">Navigateur</a>
-          <a class="btn ghost sm" href="/settings">Compte</a>
           <button
             class="theme-toggle"
             id="theme-toggle"
@@ -64,9 +63,7 @@
             id="who"
             style="color: var(--text-2); font-size: 0.85rem"
           ></span>
-          <button class="btn ghost sm" onclick="logout()" id="logoutBtn">
-            Déconnexion
-          </button>
+          <button class="btn ghost sm" onclick="logout()">Déconnexion</button>
         </div>
       </div>
     </header>
@@ -77,75 +74,22 @@
             <span class="icon">C</span>
             <div>
               <p class="eyebrow">Ton navigateur</p>
-              <h1 id="statusText">
-                <span class="status-dot off" id="statusDot"></span>Arrêté
-              </h1>
-              <p class="desc" id="statusDetail">
-                Le navigateur est arrêté. Clique sur Démarrer.
-              </p>
+              <h1 id="statusText">Arrêté</h1>
+              <p class="desc" id="statusDetail">Le navigateur est arrêté.</p>
             </div>
           </div>
           <div class="actions">
-            <button class="btn" onclick="openBrowser()" id="openBtn">
+            <button class="btn" onclick="openBrowser()">
               Ouvrir le navigateur
             </button>
-            <button class="btn ghost" onclick="start()" id="startBtn">
-              Démarrer
-            </button>
-            <button class="btn ghost" onclick="stop()" id="stopBtn">
-              Arrêter
-            </button>
+            <button class="btn ghost" onclick="start()">Démarrer</button>
+            <button class="btn ghost" onclick="stop()">Arrêter</button>
           </div>
         </section>
-        <div id="adminCard" style="margin-top: 24px; display: none">
-          <section class="panel">
-            <div class="head">
-              <span class="icon">A</span>
-              <div>
-                <h2 style="margin: 0">Administration</h2>
-                <p class="desc" style="margin: 0">Tu es administrateur.</p>
-              </div>
-            </div>
-            <div class="actions">
-              <a href="/admin" class="btn"
-                >Ouvrir le panneau d'administration</a
-              >
-            </div>
-          </section>
-        </div>
       </div>
     </main>
-    <div class="toast" id="toast"></div>
     <script src="/theme.js"></script>
     <script>
-      const toast = document.getElementById("toast");
-      let toastTimer = null;
-      function showToast(msg, type) {
-        toast.textContent = msg;
-        toast.className = "toast show " + (type || "");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          toast.className = "toast";
-        }, 2500);
-      }
-
-      const startBtn = document.getElementById("startBtn");
-      const stopBtn = document.getElementById("stopBtn");
-      const openBtn = document.getElementById("openBtn");
-      const statusText = document.getElementById("statusText");
-      const statusDot = document.getElementById("statusDot");
-      const statusDetail = document.getElementById("statusDetail");
-
-      function setLoading(btn, loading) {
-        if (loading) {
-          btn.classList.add("is-loading");
-          btn.disabled = true;
-        } else {
-          btn.classList.remove("is-loading");
-          btn.disabled = false;
-        }
-      }
-
       async function me() {
         const r = await fetch("/api/auth/me", { credentials: "same-origin" });
         if (!r.ok) {
@@ -154,60 +98,34 @@
         }
         const j = await r.json();
         document.getElementById("who").textContent = j.user.username;
-        if (j.user.role === "admin")
-          document.getElementById("adminCard").style.display = "block";
       }
-
       async function csrf() {
         const r = await fetch("/api/csrf", { credentials: "same-origin" });
         const j = await r.json();
         return j.csrfToken;
       }
-
       async function start() {
-        setLoading(startBtn, true);
-        try {
-          const r = await fetch("/api/container/start", {
-            method: "POST",
-            credentials: "same-origin",
-            headers: {
-              "Content-Type": "application/json",
-              "X-CSRF-Token": await csrf(),
-            },
-          });
-          const j = await r.json().catch(() => ({}));
-          if (r.ok) {
-            showToast("Navigateur démarré.", "ok");
-          } else {
-            showToast(j.error || "Erreur au démarrage.", "err");
-          }
-        } catch (e) {
-          showToast("Erreur réseau.", "err");
-        } finally {
-          setLoading(startBtn, false);
-          await status();
-        }
+        const r = await fetch("/api/container/start", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-Token": await csrf(),
+          },
+        });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) alert(j.error || "Erreur.");
+        status();
       }
-
       async function stop() {
-        setLoading(stopBtn, true);
-        try {
-          await fetch("/api/container/stop", {
-            method: "POST",
-            credentials: "same-origin",
-            headers: { "X-CSRF-Token": await csrf() },
-          });
-          showToast("Navigateur arrêté.", "ok");
-        } catch (e) {
-          showToast("Erreur réseau.", "err");
-        } finally {
-          setLoading(stopBtn, false);
-          await status();
-        }
+        await fetch("/api/container/stop", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "X-CSRF-Token": await csrf() },
+        });
+        status();
       }
-
       async function logout() {
-        setLoading(document.getElementById("logoutBtn"), true);
         await fetch("/api/auth/logout", {
           method: "POST",
           credentials: "same-origin",
@@ -215,28 +133,23 @@
         });
         location.href = "/login";
       }
-
       function openBrowser() {
         window.open("/session", "_blank");
       }
-
       async function status() {
         const r = await fetch("/api/container/status", {
           credentials: "same-origin",
         });
         if (r.ok) {
           const j = await r.json();
-          const running = j.running;
-          statusText.innerHTML = running
-            ? '<span class="status-dot on"></span>En cours'
-            : '<span class="status-dot off"></span>Arrêté';
-          statusDetail.textContent = running
-            ? "Le navigateur tourne. Tu peux l'ouvrir."
-            : "Le navigateur est arrêté. Clique sur Démarrer.";
-          openBtn.disabled = !running;
+          document.getElementById("statusText").textContent = j.running
+            ? "En cours"
+            : "Arrêté";
+          document.getElementById("statusDetail").textContent = j.running
+            ? "Le navigateur tourne."
+            : "Le navigateur est arrêté.";
         }
       }
-
       me();
       status();
       setInterval(status, 5000);

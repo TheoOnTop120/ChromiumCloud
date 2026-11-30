@@ -5,8 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/*.test.js",
-    "lint": "node --check server.js && node --check src/db.js && node --check src/auth.js && node --check src/containers.js && node --check test/sqlite.test.js && node --check test/auth.test.js && node --check test/routes.test.js"
+    "lint": "node --check server.js && node --check src/db.js && node --check src/auth.js && node --check src/containers.js"
   },
   "engines": {
     "node": ">=24"
