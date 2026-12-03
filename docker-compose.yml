@@ -13,8 +13,11 @@ services:
       - ALLOW_REGISTRATION=${ALLOW_REGISTRATION:-false}
     env_file:
       - .env
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
       - chromium-gateway-data:/data
     networks:
       - npm
